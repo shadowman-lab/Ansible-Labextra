@@ -1,0 +1,43 @@
+---
+- name: Check for existing Splunk Universal Forwarder service
+  ansible.windows.win_service_info:
+    name: "{{ splunk_win_service_name }}"
+  register: splunk_win_service_before
+
+- name: Stop Splunk Universal Forwarder service
+  ansible.windows.win_service:
+    name: "{{ splunk_win_service_name }}"
+    state: stopped
+  when: splunk_win_service_before.services | length > 0
+
+- name: Download Splunk Universal Forwarder MSI for uninstall
+  ansible.windows.win_get_url:
+    url: "{{ splunk_win_download_url }}"
+    dest: "C:\\Windows\\Temp\\splunkforwarder.msi"
+
+- name: Uninstall Splunk Universal Forwarder
+  ansible.windows.win_package:
+    path: "C:\\Windows\\Temp\\splunkforwarder.msi"
+    state: absent
+
+- name: Remove downloaded MSI file
+  ansible.windows.win_file:
+    path: "C:\\Windows\\Temp\\splunkforwarder.msi"
+    state: absent
+
+- name: Remove Splunk install directory
+  ansible.windows.win_file:
+    path: "{{ splunk_win_install_dir }}"
+    state: absent
+  when: remove_data | bool
+
+- name: Check for lingering Splunk Universal Forwarder service
+  ansible.windows.win_service_info:
+    name: "{{ splunk_win_service_name }}"
+  register: splunk_win_service_after
+
+- name: Remove lingering Splunk service
+  ansible.windows.win_service:
+    name: "{{ splunk_win_service_name }}"
+    state: absent
+  when: splunk_win_service_after.services | length > 0

@@ -1,6 +1,6 @@
 ---
-splunk_version: "10.2.3"
-splunk_build: "4d61cf8a5c0c"
+splunk_version: "10.9.0"
+splunk_build: "ea9017c935fa"
 splunk_base_url: "https://download.splunk.com/products/universalforwarder/releases"
 splunk_download_url: >-
   {{ splunk_base_url }}/{{ splunk_version }}/linux/splunkforwarder-{{ splunk_version }}-{{ splunk_build }}.x86_64.rpm
@@ -19,3 +19,18 @@ splunk_monitor_logs:
   # Uncomment to add more log sources:
   - path: /var/log/audit/audit.log
     sourcetype: linux_audit
+
+# Windows settings
+splunk_win_install_dir: 'C:\Program Files\SplunkUniversalForwarder'
+splunk_win_download_url: >-
+  {{ splunk_base_url }}/{{ splunk_version }}/windows/splunkforwarder-{{ splunk_version }}-{{ splunk_build }}-x64-release.msi
+splunk_win_service_name: "SplunkForwarder"
+# Index name for Windows logs
+splunk_win_index: "windowslogs"
+# Windows Event Logs to monitor
+splunk_win_eventlogs:
+  - Security
+  - System
+  - Application
+# Optional additional file-based log monitors on Windows
+splunk_win_monitor_logs: []

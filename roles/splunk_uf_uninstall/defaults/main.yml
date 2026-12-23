@@ -1,4 +1,13 @@
 ---
 splunk_home: "/opt/splunkforwarder"
 splunk_user: "splunk"
-remove_data: true  # Set to false to keep /opt/splunkforwarder directory
+remove_data: true  # Set to false to keep /opt/splunkforwarder directory / install dir
+
+# Windows settings
+splunk_version: "10.9.0"
+splunk_build: "ea9017c935fa"
+splunk_base_url: "https://download.splunk.com/products/universalforwarder/releases"
+splunk_win_download_url: >-
+  {{ splunk_base_url }}/{{ splunk_version }}/windows/splunkforwarder-{{ splunk_version }}-{{ splunk_build }}-x64-release.msi
+splunk_win_install_dir: 'C:\Program Files\SplunkUniversalForwarder'
+splunk_win_service_name: "SplunkForwarder"

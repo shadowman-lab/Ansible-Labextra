@@ -1,0 +1,61 @@
+---
+- name: Download Splunk Universal Forwarder MSI
+  ansible.windows.win_get_url:
+    url: "{{ splunk_win_download_url }}"
+    dest: "C:\\Windows\\Temp\\splunkforwarder.msi"
+
+- name: Install Splunk Universal Forwarder
+  ansible.windows.win_package:
+    path: "C:\\Windows\\Temp\\splunkforwarder.msi"
+    arguments: 'AGREETOLICENSE=Yes INSTALLDIR="{{ splunk_win_install_dir }}" LAUNCHSPLUNK=0 /quiet'
+    state: present
+
+- name: Ensure system/local directory exists
+  ansible.windows.win_file:
+    path: "{{ splunk_win_install_dir }}\\etc\\system\\local"
+    state: directory
+
+- name: Configure forward server (outputs.conf)
+  ansible.windows.win_copy:
+    dest: "{{ splunk_win_install_dir }}\\etc\\system\\local\\outputs.conf"
+    content: |
+      [tcpout]
+      defaultGroup = primary_indexers
+
+      [tcpout:primary_indexers]
+      server = {{ splunk_forward_server }}
+
+      [indexAndForward]
+      index = false
+  notify: Restart Splunk UF Windows
+
+- name: Configure log monitoring (inputs.conf)
+  ansible.windows.win_copy:
+    dest: "{{ splunk_win_install_dir }}\\etc\\system\\local\\inputs.conf"
+    content: |
+      {% for evtlog in splunk_win_eventlogs %}
+      [WinEventLog://{{ evtlog }}]
+      disabled = false
+      index = {{ splunk_win_index }}
+
+      {% endfor %}
+      {% for log in splunk_win_monitor_logs %}
+      [monitor://{{ log.path }}]
+      disabled = false
+      index = {{ splunk_win_index }}
+      sourcetype = {{ log.sourcetype }}
+      followTail = 1
+
+      {% endfor %}
+  notify: Restart Splunk UF Windows
+
+- name: Ensure Splunk Universal Forwarder service is running
+  ansible.windows.win_service:
+    name: "{{ splunk_win_service_name }}"
+    start_mode: auto
+    state: started
+
+- name: Remove downloaded MSI file
+  ansible.windows.win_file:
+    path: "C:\\Windows\\Temp\\splunkforwarder.msi"
+    state: absent

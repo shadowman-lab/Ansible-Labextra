@@ -3,3 +3,8 @@
   ansible.builtin.service:
     name: SplunkForwarder
     state: restarted
+
+- name: Restart Splunk UF Windows
+  ansible.windows.win_service:
+    name: "{{ splunk_win_service_name }}"
+    state: restarted
