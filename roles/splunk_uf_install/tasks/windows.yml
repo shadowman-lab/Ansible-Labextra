@@ -37,6 +37,7 @@
       [WinEventLog://{{ evtlog }}]
       disabled = false
       index = {{ splunk_win_index }}
+      current_only = 1
 
       {% endfor %}
       {% for log in splunk_win_monitor_logs %}
